@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Sign in - TRACE{% endblock %}
+{% block content %}
+<section class="login-page">
+  <div class="login-brand"><img class="brand-mark large" src="{{ url_for('static', filename='trace-mark.svg') }}" alt=""><strong>TRACE</strong></div>
+  <form class="login-card" method="post">
+    <h1>Sign into your account</h1>
+    <label class="login-field" for="email">Work email
+      <span class="login-field-control"><input id="email" type="email" name="email" required autofocus autocomplete="username"></span>
+    </label>
+    <label class="login-field" for="password">Password
+      <span class="login-field-control password-field">
+        <input id="password" type="password" name="password" required autocomplete="current-password" data-password-input>
+        <button class="password-toggle" type="button" aria-label="Hold to show password" aria-pressed="false" data-password-reveal>
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+        </button>
+      </span>
+    </label>
+    <button class="button primary login-button" type="submit">Sign in</button>
+  </form>
+  <aside class="login-cues" aria-hidden="true">
+    <span class="login-cue cue-primary">Bug Solutions</span>
+    <span class="login-cue cue-one">Catch bugs before launch.</span>
+    <span class="login-cue cue-two">Test every edge.</span>
+    <span class="login-cue cue-three">Debug. Improve. Repeat.</span>
+    <span class="login-cue cue-four">Quality is built, not guessed.</span>
+    <span class="login-cue cue-five">From first report to final fix.</span>
+    <span class="login-cue cue-six">Reproduce. Resolve. Repeat.</span>
+    <span class="login-cue cue-seven">Made for curious testers.</span>
+  </aside>
+</section>
+{% endblock %}

@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}My Issues - TRACE{% endblock %}
+{% block breadcrumbs %}<a href="{{ url_for('dashboard') }}">Workspace</a><span>/</span><strong>My Issues</strong>{% endblock %}
+{% block page_title %}My Issues{% endblock %}
+{% block content %}
+<div class="page-heading"><div><h2>Personal workspace</h2><p>Issues relevant to your role and activity</p></div></div>
+<nav class="tabs"><a class="{{ 'active' if tab=='assigned' }}" href="{{ url_for('my_issues', tab='assigned') }}">Assigned to me</a><a class="{{ 'active' if tab=='created' }}" href="{{ url_for('my_issues', tab='created') }}">Created by me</a><a class="{{ 'active' if tab=='recent' }}" href="{{ url_for('my_issues', tab='recent') }}">Recently updated</a><a class="{{ 'active' if tab=='completed' }}" href="{{ url_for('my_issues', tab='completed') }}">Completed</a>{% if current_user.role=='Tester' %}<a class="{{ 'active' if tab=='verification' }}" href="{{ url_for('my_issues', tab='verification') }}">Awaiting verification</a>{% endif %}</nav>
+<div class="table-panel">
+<table class="issue-table"><thead><tr><th>Issue</th><th>Title</th><th>Status</th><th>Priority</th><th>Severity</th><th>Updated</th></tr></thead><tbody>
+{% for bug in issues %}
+<tr onclick="window.location='{{ url_for('issue_detail', bug_id=bug.id) }}'"><td><strong>{{ bug.key }}</strong></td><td><a href="{{ url_for('issue_detail', bug_id=bug.id) }}">{{ bug.title }}</a></td><td><span class="status-badge {{ bug.status|lower|replace(' ','-') }}">{{ bug.status }}</span></td><td>{{ bug.priority }}</td><td>{{ bug.severity }}</td><td class="muted">{{ bug.updated_at.strftime('%b %d') }}</td></tr>
+{% else %}<tr><td colspan="6"><div class="empty-state"><strong>No issues in this view</strong></div></td></tr>{% endfor %}
+</tbody></table></div>
+{% endblock %}

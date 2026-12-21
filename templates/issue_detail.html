@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block title %}{{ bug.key }} - TRACE{% endblock %}
+{% block breadcrumbs %}<a href="{{ url_for('issues') }}">All Issues</a><span>/</span><strong>{{ bug.key }}</strong>{% endblock %}
+{% block page_title %}{{ bug.key }}{% endblock %}
+{% block content %}
+<div class="issue-detail-layout">
+  <section class="issue-main">
+    <header class="issue-heading"><span class="status-badge {{ bug.status|lower|replace(' ','-') }}">{{ bug.status }}</span><h2>{{ bug.title }}</h2></header>
+    <section class="detail-section"><h3>Description</h3><p>{{ bug.description }}</p>
+      {% if bug.images %}<div class="bug-image-gallery">{% for image in bug.images %}<a href="{{ url_for('bug_image', bug_id=bug.id, image_id=image.id) }}" target="_blank" rel="noopener"><img src="{{ url_for('bug_image', bug_id=bug.id, image_id=image.id) }}" alt="Description image {{ loop.index }}" loading="lazy"></a>{% endfor %}</div>{% endif %}
+    </section>
+    {% if current_user.role in ['Developer', 'Admin'] %}
+    <section class="detail-section smart-search-section" data-smart-search data-search-url="{{ url_for('smart_search_bug', bug_id=bug.id) }}">
+      <div class="smart-search-header">
+        <div><h3>Smart Error Search</h3><p>Search public technical resources for similar errors.</p></div>
+        <button class="button secondary" type="button" data-smart-search-button>Search for solutions</button>
+      </div>
+      <p class="smart-search-privacy">Search runs only when you click. TRACE sends a short, sanitized query—not the full report or credentials—to public search services.</p>
+      <div class="smart-search-query" data-search-query-container hidden><strong>Search query</strong><code data-search-query></code></div>
+      <p class="smart-search-message" role="status" aria-live="polite" data-search-status>Ready when you are. Search Stack Overflow, GitHub, and official documentation.</p>
+      <div class="smart-search-loading" data-search-loading hidden><span class="smart-search-spinner" aria-hidden="true"></span>Searching public sources…</div>
+      <div class="smart-search-sources" data-search-sources></div>
+      <div class="smart-search-results" data-search-results></div>
+    </section>
+    {% endif %}
+    <section class="detail-section"><h3>Steps to reproduce</h3><p>{{ bug.steps }}</p></section>
+    <div class="result-grid"><section class="detail-section"><h3>Expected result</h3><p>{{ bug.expected }}</p></section><section class="detail-section"><h3>Actual result</h3><p>{{ bug.actual }}</p></section></div>
+    <section class="detail-section activity-section">
+      <h3>Activity</h3>
+      {% for comment in comments %}
+      <div class="timeline-item"><span class="avatar small">{{ comment.author.name[:1] }}</span><div><div class="timeline-meta"><strong>{{ comment.author.name }}</strong><span>{{ comment.created_at.strftime('%b %d, %H:%M') }}</span></div><p>{{ comment.body }}</p></div></div>
+      {% endfor %}
+      {% for item in histories %}
+      <div class="timeline-item history"><span class="history-icon">◷</span><div><div class="timeline-meta"><strong>{{ item.user.name }}</strong><span>{{ item.created_at.strftime('%b %d, %H:%M') }}</span></div><p>{{ item.action }} · {{ item.detail }}</p></div></div>
+      {% endfor %}
+      <form class="comment-composer" method="post" action="{{ url_for('add_comment', bug_id=bug.id) }}">
+        <span class="avatar small">{{ current_user.name[:1] }}</span><textarea name="body" placeholder="Add a comment or technical update..." required></textarea><button class="button primary" type="submit">Comment</button>
+      </form>
+    </section>
+  </section>
+  <aside class="issue-sidebar">
+    <section class="detail-panel">
+      <h3>Details</h3>
+      <dl>
+        <dt>Status</dt><dd><span class="status-badge {{ bug.status|lower|replace(' ','-') }}">{{ bug.status }}</span></dd>
+        <dt>Priority</dt><dd><span class="priority {{ bug.priority|lower }}"><i></i>{{ bug.priority }}</span></dd>
+        <dt>Severity</dt><dd><span class="severity-label {{ bug.severity|lower }}">{{ bug.severity }}</span></dd>
+        <dt>Assignee</dt><dd>{% if bug.assignee %}<span class="avatar tiny">{{ bug.assignee.name[:1] }}</span>{{ bug.assignee.name }}{% else %}<span class="muted">Unassigned</span>{% endif %}</dd>
+        <dt>Reporter</dt><dd><span class="avatar tiny">{{ bug.reporter.name[:1] }}</span>{{ bug.reporter.name }}</dd>
+        <dt>Created</dt><dd>{{ bug.created_at.strftime('%b %d, %Y') }}</dd>
+        <dt>Updated</dt><dd>{{ bug.updated_at.strftime('%b %d, %Y') }}</dd>
+        {% if bug.fixed_at %}<dt>Fixed</dt><dd>{{ bug.fixed_at.strftime('%b %d, %Y') }}</dd>{% endif %}
+        {% if bug.closed_at %}<dt>Closed</dt><dd>{{ bug.closed_at.strftime('%b %d, %Y') }}</dd>{% endif %}
+      </dl>
+    </section>
+    {% if current_user.role == 'Admin' %}
+    <section class="detail-panel"><h3>Assignment</h3><form method="post" action="{{ url_for('assign_bug', bug_id=bug.id) }}"><select name="developer_id" required><option value="" disabled {{ 'selected' if not bug.assignee_id }}>Select an available developer</option>{% for dev in developers %}{% set workload = developer_workloads.get(dev.id, 0) %}<option value="{{ dev.id }}" {{ 'selected' if bug.assignee_id==dev.id }} {{ 'disabled' if workload >= max_active_bugs and bug.assignee_id != dev.id }}>{{ dev.name }} ({{ workload }}/{{ max_active_bugs }} active){% if workload >= max_active_bugs and bug.assignee_id != dev.id %} - at capacity{% endif %}</option>{% endfor %}</select>{% if not developers %}<p class="muted">No active developers are available.</p>{% elif not has_assignable_developer %}<p class="muted">All active developers are at capacity. Reassign after a slot becomes available.</p>{% endif %}<button class="button secondary full" type="submit" {% if not has_assignable_developer %}disabled{% endif %}>Assign developer</button></form></section>
+    {% endif %}
+    {% if current_user.role == 'Developer' and bug.assignee_id == current_user.id %}
+    <section class="detail-panel"><h3>Development action</h3><form method="post" action="{{ url_for('update_status', bug_id=bug.id) }}">
+      {% if bug.status in ['Open','Reopened'] %}<button class="button primary full" name="status" value="In Progress" type="submit">Start progress</button>{% elif bug.status == 'In Progress' %}<button class="button primary full" name="status" value="Fixed" type="submit">Mark as fixed</button>{% else %}<p class="muted">No developer action available.</p>{% endif %}
+    </form></section>
+    {% endif %}
+    {% if current_user.role == 'Tester' and bug.status == 'Fixed' %}
+    <section class="detail-panel"><h3>Verification</h3><form class="action-stack" method="post" action="{{ url_for('update_status', bug_id=bug.id) }}"><button class="button success full" name="status" value="Closed" type="submit">Close issue</button><button class="button danger full" name="status" value="Reopened" type="submit">Reopen issue</button></form></section>
+    {% endif %}
+  </aside>
+</div>
+{% endblock %}

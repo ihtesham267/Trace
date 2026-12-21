@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}TRACE{% endblock %}</title>
+  <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='trace-mark.svg') }}">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=display">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  {% if current_user %}
+  <aside class="sidebar" id="sidebar">
+    <div class="brand-row">
+      <button class="icon-button collapse-button" id="collapseSidebar" title="Collapse sidebar" type="button">☰</button>
+      <a class="brand" href="{{ url_for('dashboard') }}"><img class="brand-mark" src="{{ url_for('static', filename='trace-mark.svg') }}" alt=""><span class="brand-name">TRACE</span></a>
+    </div>
+    <button class="workspace-button" type="button"><span class="workspace-icon"><img class="workspace-mark" src="{{ url_for('static', filename='trace-mark.svg') }}" alt=""></span><span><small>Workspace</small><strong>TRC Platform</strong></span><span>⌄</span></button>
+    <nav class="nav">
+      <div class="nav-label">WORKSPACE</div>
+      <a class="{{ 'active' if request.endpoint == 'dashboard' }}" href="{{ url_for('dashboard') }}" data-tooltip="Overview"><span>◫</span><b>Overview</b></a>
+      <a class="{{ 'active' if request.endpoint == 'my_issues' }}" href="{{ url_for('my_issues') }}" data-tooltip="My Issues"><span>◎</span><b>My Issues</b></a>
+      <a class="{{ 'active' if request.endpoint == 'issues' }}" href="{{ url_for('issues') }}" data-tooltip="All Issues"><span>▤</span><b>All Issues</b></a>
+      <a href="{{ url_for('issues', assignee=current_user.id if current_user.role == 'Developer' else 'unassigned') }}" data-tooltip="Assigned to Me"><span>↗</span><b>{{ 'Assigned to Me' if current_user.role == 'Developer' else 'Unassigned' }}</b></a>
+      <a href="{{ url_for('my_issues', tab='created') }}" data-tooltip="Created by Me"><span>＋</span><b>Created by Me</b></a>
+      <a href="{{ url_for('issues', assignee='unassigned') }}" data-tooltip="Unassigned Issues"><span>○</span><b>Unassigned Issues</b></a>
+      {% if current_user.role == 'Admin' %}
+      <div class="nav-label">MANAGEMENT</div>
+      <a class="{{ 'active' if request.endpoint == 'team' and not request.args.get('role') }}" href="{{ url_for('team') }}" data-tooltip="Team"><span>♙</span><b>Team</b></a>
+      <a class="{{ 'active' if request.endpoint == 'team' and request.args.get('role') == 'Developer' }}" href="{{ url_for('team', role='Developer') }}" data-tooltip="Developers"><span>⌘</span><b>Developers</b></a>
+      <a class="{{ 'active' if request.endpoint == 'team' and request.args.get('role') == 'Tester' }}" href="{{ url_for('team', role='Tester') }}" data-tooltip="Testers"><span>✓</span><b>Testers</b></a>
+      {% endif %}
+      <a class="{{ 'active' if request.endpoint == 'activity' }}" href="{{ url_for('activity') }}" data-tooltip="Activity"><span>◷</span><b>Activity</b></a>
+    </nav>
+    <div class="sidebar-bottom">
+      <a href="{{ url_for('settings') }}" data-tooltip="Settings"><span>⚙</span><b>Settings</b></a>
+      <div class="profile-block">
+        <span class="avatar">{{ current_user.name[:1] }}{{ current_user.name.split()[-1][:1] if current_user.name.split()|length > 1 else '' }}</span>
+        <span class="profile-meta"><strong>{{ current_user.name }}</strong><small>{{ current_user.role }}</small></span>
+        <a class="logout" href="{{ url_for('logout') }}" title="Logout">↪</a>
+      </div>
+    </div>
+  </aside>
+  <section class="app-shell">
+    <header class="topbar">
+      <div>
+        <div class="breadcrumbs">{% block breadcrumbs %}<a href="{{ url_for('dashboard') }}">Workspace</a><span>/</span>{% endblock %}</div>
+        <h1>{% block page_title %}Overview{% endblock %}</h1>
+      </div>
+      <div class="header-actions">
+        <button class="icon-button" id="themeToggle" title="Toggle theme" type="button">◐</button>
+        {% if current_user.role in ['Tester','Admin'] %}<a class="button primary" href="{{ url_for('new_issue') }}"><span>＋</span> Create issue</a>{% endif %}
+      </div>
+    </header>
+  {% endif %}
+    <main class="{% if current_user %}content{% else %}auth-main{% endif %}">
+      {% for category, message in get_flashed_messages(with_categories=true) %}
+      <div class="toast {{ category }}">{{ message }}<button type="button" onclick="this.parentElement.remove()">×</button></div>
+      {% endfor %}
+      {% block content %}{% endblock %}
+    </main>
+  {% if current_user %}</section>{% endif %}
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>

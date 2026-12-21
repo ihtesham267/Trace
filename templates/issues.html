@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}All Issues - TRACE{% endblock %}
+{% block breadcrumbs %}<a href="{{ url_for('dashboard') }}">Workspace</a><span>/</span><strong>All Issues</strong>{% endblock %}
+{% block page_title %}All Issues{% endblock %}
+{% block content %}
+<form class="toolbar" method="get" id="issueFilters">
+  <div><h2>All Issues</h2><p>{{ pagination.total }} total issues</p></div>
+  <label class="search"><span>⌕</span><input name="q" value="{{ request.args.get('q','') }}" placeholder="Search issues" id="searchInput"></label>
+  <select name="status" aria-label="Status" onchange="this.form.submit()"><option value="">Status</option>{% for v in ['Open','In Progress','Fixed','Closed','Reopened'] %}<option value="{{v}}" {{ 'selected' if request.args.get('status')==v }}>{{v}}</option>{% endfor %}</select>
+  <select name="severity" aria-label="Severity" onchange="this.form.submit()"><option value="">Severity</option>{% for v in ['Critical','High','Medium','Low'] %}<option value="{{v}}" {{ 'selected' if request.args.get('severity')==v }}>{{v}}</option>{% endfor %}</select>
+  <select name="assignee" aria-label="Assignee" onchange="this.form.submit()"><option value="">Assignee</option><option value="unassigned" {{ 'selected' if request.args.get('assignee')=='unassigned' }}>Unassigned</option>{% for u in users if u.role == 'Developer' %}<option value="{{u.id}}" {{ 'selected' if request.args.get('assignee')|string==u.id|string }}>{{u.name}}</option>{% endfor %}</select>
+  <select name="sort" aria-label="Sort" onchange="this.form.submit()"><option value="updated" {{ 'selected' if request.args.get('sort','updated')=='updated' }}>Recently updated</option><option value="created" {{ 'selected' if request.args.get('sort')=='created' }}>Newest</option><option value="id" {{ 'selected' if request.args.get('sort')=='id' }}>Issue ID</option></select>
+</form>
+<div class="table-panel">
+  <table class="issue-table">
+    <thead><tr><th>Issue</th><th>Title</th><th>Status</th><th>Priority</th><th>Severity</th><th>Assignee</th><th>Reporter</th><th>Updated</th></tr></thead>
+    <tbody>
+    {% for bug in issues %}
+    <tr onclick="window.location='{{ url_for('issue_detail', bug_id=bug.id) }}'">
+      <td><strong>{{ bug.key }}</strong></td><td><a href="{{ url_for('issue_detail', bug_id=bug.id) }}">{{ bug.title }}</a></td>
+      <td><span class="status-badge {{ bug.status|lower|replace(' ','-') }}">{{ bug.status }}</span></td>
+      <td><span class="priority {{ bug.priority|lower }}"><i></i>{{ bug.priority }}</span></td>
+      <td><span class="severity-label {{ bug.severity|lower }}">{{ bug.severity }}</span></td>
+      <td>{% if bug.assignee %}<span class="avatar tiny">{{ bug.assignee.name[:1] }}</span><span>{{ bug.assignee.name }}</span>{% else %}<span class="muted">Unassigned</span>{% endif %}</td>
+      <td>{{ bug.reporter.name }}</td><td class="muted">{{ bug.updated_at.strftime('%b %d') }}</td>
+    </tr>
+    {% else %}
+    <tr><td colspan="8"><div class="empty-state"><strong>No issues found</strong><p>Try changing your search or filters.</p></div></td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% if pagination.pages > 1 %}
+<div class="pagination">
+  {% for p in pagination.iter_pages(left_edge=1,right_edge=1,left_current=1,right_current=2) %}
+    {% if p %}<a class="{{ 'active' if p==pagination.page }}" href="{{ url_for('issues', page=p, q=request.args.get('q',''), status=request.args.get('status',''), severity=request.args.get('severity',''), assignee=request.args.get('assignee',''), sort=request.args.get('sort','updated')) }}">{{ p }}</a>{% else %}<span>…</span>{% endif %}
+  {% endfor %}
+</div>{% endif %}
+{% endblock %}

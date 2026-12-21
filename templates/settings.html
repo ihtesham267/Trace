@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Settings - TRACE{% endblock %}
+{% block breadcrumbs %}<a href="{{ url_for('dashboard') }}">Workspace</a><span>/</span><strong>Settings</strong>{% endblock %}
+{% block page_title %}Settings{% endblock %}
+{% block content %}
+<div class="settings-grid">
+<section class="detail-panel"><h3>Appearance</h3><p class="muted">Choose how TRACE looks on this browser.</p><div class="theme-options"><button type="button" data-set-theme="dark" class="theme-option"><span class="theme-preview dark"></span>Dark</button><button type="button" data-set-theme="light" class="theme-option"><span class="theme-preview light"></span>Light</button></div></section>
+<section class="detail-panel"><h3>Profile</h3><dl><dt>Name</dt><dd>{{ current_user.name }}</dd><dt>Email</dt><dd>{{ current_user.email }}</dd><dt>Role</dt><dd>{{ current_user.role }}</dd></dl></section>
+</div>
+{% endblock %}

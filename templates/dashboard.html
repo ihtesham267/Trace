@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}Overview - TRACE{% endblock %}
+{% block breadcrumbs %}<a href="{{ url_for('dashboard') }}">Workspace</a><span>/</span><strong>Overview</strong>{% endblock %}
+{% block page_title %}Overview{% endblock %}
+{% block content %}
+<div class="page-heading">
+  <div><h2>Project overview</h2><p>{% if current_user.role == 'Developer' %}Your assigned work and recent updates{% elif current_user.role == 'Tester' %}Your reports and verification queue{% else %}Project-wide activity and issue health{% endif %}</p></div>
+  <div class="date-label">{{ now.strftime('%A, %B %d') }}</div>
+</div>
+<section class="metric-row">
+  {% set metrics=[('Total issues',stats.total,'issues'),('Open',stats.Open,'open'),('In progress',stats['In Progress'],'progress'),('Fixed',stats.Fixed,'fixed'),('Closed',stats.Closed,'closed'),('Reopened',stats.Reopened,'reopened')] %}
+  {% for label,value,kind in metrics %}
+  <div class="metric"><span class="metric-dot {{ kind }}"></span><div><strong>{{ value }}</strong><small>{{ label }}</small></div></div>
+  {% endfor %}
+</section>
+<div class="dashboard-grid">
+  <section class="panel activity-panel">
+    <div class="panel-header"><div><h3>Issue activity</h3><p>Current project distribution</p></div></div>
+    <div class="status-bars">
+      {% for status,count in status_counts.items() %}
+      <div class="status-bar"><div><span>{{ status }}</span><strong>{{ count }}</strong></div><div class="bar"><i class="status-{{ status|lower|replace(' ','-') }}" style="width:{{ (count / (stats.total or 1) * 100)|round }}%"></i></div></div>
+      {% endfor %}
+    </div>
+  </section>
+  <section class="panel">
+    <div class="panel-header"><h3>Issues by severity</h3></div>
+    {% for name,count in severity_counts.items() %}
+    <div class="distribution-row"><span><i class="severity-dot {{ name|lower }}"></i>{{ name }}</span><strong>{{ count }}</strong></div>
+    {% endfor %}
+  </section>
+</div>
+<div class="dashboard-grid lower">
+  <section class="panel">
+    <div class="panel-header"><h3>Recent issues</h3><a href="{{ url_for('issues') }}">View all</a></div>
+    {% for bug in bugs[:8] %}
+    <a class="issue-mini" href="{{ url_for('issue_detail', bug_id=bug.id) }}">
+      <span class="avatar small">{{ bug.assignee.name[:1] if bug.assignee else '?' }}</span>
+      <span><strong>{{ bug.title }}</strong><small>{{ bug.key }} · Updated {{ bug.updated_at.strftime('%b %d') }}</small></span>
+      <span class="status-badge {{ bug.status|lower|replace(' ','-') }}">{{ bug.status }}</span>
+    </a>
+    {% else %}<div class="empty-state"><strong>No issues yet</strong><p>Create the first issue to begin tracking work.</p></div>{% endfor %}
+  </section>
+  <section class="panel">
+    <div class="panel-header"><h3>{% if current_user.role == 'Admin' %}Developer workload{% else %}Issues by priority{% endif %}</h3></div>
+    {% if current_user.role == 'Admin' %}
+      {% for name,count in workload.items() %}<div class="distribution-row"><span><span class="avatar tiny">{{ name[:1] }}</span>{{ name }}</span><strong>{{ count }}/{{ max_active_bugs }}</strong></div>{% else %}<div class="empty-state compact">No developers</div>{% endfor %}
+    {% else %}
+      {% for name,count in priority_counts.items() %}<div class="distribution-row"><span>{{ name }}</span><strong>{{ count }}</strong></div>{% endfor %}
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

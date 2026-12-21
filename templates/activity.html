@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Activity - TRACE{% endblock %}
+{% block breadcrumbs %}<a href="{{ url_for('dashboard') }}">Workspace</a><span>/</span><strong>Activity</strong>{% endblock %}
+{% block page_title %}Activity{% endblock %}
+{% block content %}
+<div class="page-heading"><div><h2>Project activity</h2><p>Chronological issue and team events</p></div></div>
+<section class="activity-list">
+{% for item in activities %}
+<div class="timeline-item"><span class="avatar small">{{ item.user.name[:1] }}</span><div><div class="timeline-meta"><strong>{{ item.user.name }}</strong><span>{{ item.created_at.strftime('%b %d, %Y at %H:%M') }}</span></div><p>{{ item.action }} · {% if item.bug %}<a href="{{ url_for('issue_detail', bug_id=item.bug.id) }}">{{ item.bug.key }}</a>{% endif %} {{ item.detail }}</p></div></div>
+{% else %}<div class="empty-state"><strong>No activity yet</strong></div>{% endfor %}
+</section>
+{% if pagination.pages>1 %}<div class="pagination">{% for p in pagination.iter_pages() %}{% if p %}<a class="{{ 'active' if p==pagination.page }}" href="{{ url_for('activity', page=p) }}">{{p}}</a>{% else %}<span>…</span>{% endif %}{% endfor %}</div>{% endif %}
+{% endblock %}

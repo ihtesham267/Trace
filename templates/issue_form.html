@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Create Issue - TRACE{% endblock %}
+{% block breadcrumbs %}<a href="{{ url_for('dashboard') }}">Workspace</a><span>/</span><strong>Create Issue</strong>{% endblock %}
+{% block page_title %}Create Issue{% endblock %}
+{% block content %}
+<form class="form-panel" method="post" id="issueForm" enctype="multipart/form-data">
+  <div class="form-heading"><div><h2>Create new issue</h2><p>Describe the problem with enough detail to reproduce it.</p></div><span class="draft-label">Draft</span></div>
+  <label>Issue title <em>*</em><input name="title" maxlength="200" value="{{ issue.title if issue else '' }}" placeholder="What went wrong?" required></label>
+  <label>Description <em>*</em><textarea name="description" placeholder="Describe the bug and its impact..." required>{{ issue.description if issue else '' }}</textarea></label>
+  <label class="image-upload-field">Attach PNG images<input type="file" name="images" accept=".png,image/png" multiple><span class="field-help">Optional. Up to 5 PNG images, 5 MB each.</span></label>
+  <div class="form-grid">
+    <label>Severity <em>*</em><select name="severity" required>{% for v in ['Critical','High','Medium','Low'] %}<option {{ 'selected' if issue and issue.severity==v }}>{{v}}</option>{% endfor %}</select></label>
+    <label>Priority <em>*</em><select name="priority" required>{% for v in ['Urgent','High','Medium','Low'] %}<option {{ 'selected' if issue and issue.priority==v }}>{{v}}</option>{% endfor %}</select></label>
+  </div>
+  <label>Steps to reproduce <em>*</em><textarea name="steps" placeholder="1. Open...&#10;2. Click..." required>{{ issue.steps if issue else '' }}</textarea></label>
+  <div class="form-grid">
+    <label>Expected result <em>*</em><textarea name="expected" required>{{ issue.expected if issue else '' }}</textarea></label>
+    <label>Actual result <em>*</em><textarea name="actual" required>{{ issue.actual if issue else '' }}</textarea></label>
+  </div>
+  <div class="form-actions"><a class="button secondary" href="{{ url_for('issues') }}">Cancel</a><button class="button primary" type="submit">Create issue</button></div>
+</form>
+{% endblock %}
