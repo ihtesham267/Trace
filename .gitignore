@@ -1,15 +1,12 @@
-# Environments
 .env
-.venv
-env/
+.venv/
 venv/
-ENV/
+env/
+__pycache__/
+.pytest_cache/
+instance/
+.vscode/
+.vercel/
+*.pyc
+*.log
 
-# Python generated files
-_pycache_/
-*.py[cod]
-*$py.class
-
-# OS generated files
-.DS_Store
-Thumbs.db
